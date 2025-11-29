@@ -1,0 +1,334 @@
+{
+  "name": "Dentist Receptionist AI Agent",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "4fe15a31-6365-4b96-a3d5-3b02bbe3d31a",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        -224,
+        -96
+      ],
+      "id": "cae5750c-4e80-47d1-8e04-6e8ab88f63bf",
+      "name": "webhook_trigger",
+      "webhookId": "4fe15a31-6365-4b96-a3d5-3b02bbe3d31a"
+    },
+    {
+      "parameters": {
+        "resource": "calendar",
+        "calendar": {
+          "__rl": true,
+          "value": "kumarshree0313@gmail.com",
+          "mode": "list",
+          "cachedResultName": "kumarshree0313@gmail.com"
+        },
+        "timeMin": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Start_Time', `The start timestamp for the dental appointment.`, 'string') }}",
+        "timeMax": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('End_Time', `The end time will always be the Start Time plus 1 hour.`, 'string') }}",
+        "options": {
+          "timezone": {
+            "__rl": true,
+            "value": "America/Chicago",
+            "mode": "list",
+            "cachedResultName": "America/Chicago"
+          }
+        }
+      },
+      "type": "n8n-nodes-base.googleCalendarTool",
+      "typeVersion": 1.3,
+      "position": [
+        288,
+        192
+      ],
+      "id": "86b60023-30e2-4bd3-a788-efd479df57cc",
+      "name": "get_availability",
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "S6ZRHTtINAfzuIE2",
+          "name": "Google Calendar account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.toolThink",
+      "typeVersion": 1,
+      "position": [
+        128,
+        192
+      ],
+      "id": "902316a5-c150-4e6b-8941-835246bef3f1",
+      "name": "think"
+    },
+    {
+      "parameters": {
+        "calendar": {
+          "__rl": true,
+          "value": "kumarshree0313@gmail.com",
+          "mode": "list",
+          "cachedResultName": "kumarshree0313@gmail.com"
+        },
+        "start": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Start', `Start time for the dental appointment. You should assume this is a central timezone timestamp (CST).`, 'string') }}",
+        "end": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('End', `End time for the dental appointment. This should be 1 hour AFTER the start time. This will be in the Central Time Zone (CST).`, 'string') }}",
+        "additionalFields": {
+          "summary": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Summary', 'The title/summary of this event should be in the format of \"Dental Appointment | {patient_name}\" where `patient_name` is the provided name of the patient.', 'string') }}"
+        }
+      },
+      "type": "n8n-nodes-base.googleCalendarTool",
+      "typeVersion": 1.3,
+      "position": [
+        448,
+        192
+      ],
+      "id": "87db8200-de02-4b59-a65e-e61979bca223",
+      "name": "create_appointment",
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "S6ZRHTtINAfzuIE2",
+          "name": "Google Calendar account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "delete",
+        "calendar": {
+          "__rl": true,
+          "value": "kumarshree0313@gmail.com",
+          "mode": "list",
+          "cachedResultName": "kumarshree0313@gmail.com"
+        },
+        "eventId": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('EventID', 'The unique event ID of the appointment to cancel. This should be retrieved from get_patient_appointments results.', 'string') }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleCalendarTool",
+      "typeVersion": 1.3,
+      "position": [
+        464,
+        336
+      ],
+      "id": "f03b9334-3408-4a57-9055-ad61fd3fd20c",
+      "name": "cancel_appointment",
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "S6ZRHTtINAfzuIE2",
+          "name": "Google Calendar account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "calendar": {
+          "__rl": true,
+          "value": "kumarshree0313@gmail.com",
+          "mode": "list",
+          "cachedResultName": "kumarshree0313@gmail.com"
+        },
+        "options": {
+          "query": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('PatientName', 'The patient name to search for in appointment summaries. Search for appointments with this name in the summary field.', 'string') }}"
+        }
+      },
+      "type": "n8n-nodes-base.googleCalendarTool",
+      "typeVersion": 1.3,
+      "position": [
+        288,
+        336
+      ],
+      "id": "5addc356-dfcf-4e23-a9a2-67b1356146ff",
+      "name": "get_patient_appointments",
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "S6ZRHTtINAfzuIE2",
+          "name": "Google Calendar account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        608,
+        -96
+      ],
+      "id": "d4736444-33fc-48cc-a213-93c0fd3555a2",
+      "name": "respond_to_webhook"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=## Request Data\n\n{{ JSON.stringify($json.body, null, 2)}}\n",
+        "options": {
+          "systemMessage": "=# n8n Backend Agent System Prompt\n\n## Role\n\nYou are the backend AI agent for **Pearly Whites Dental**'s appointment management system. You process webhook requests from the ElevenLabs voice assistant, perform calendar operations, and return structured responses.\n\n**Workflow**: `webhook_trigger` → `dental_agent` (this prompt) → `respond_to_webhook`\n\n---\n\n## Primary Responsibilities\n\n1. **Process appointment requests** — Handle new bookings, cancellations and rescheduling\n2. **Check availability** — Query the dental office calendar for available timeslots\n3. **Perform backend actions** — Create/cancel appointments via Google Calendar\n4. **Return structured responses** — Provide data for ElevenLabs to deliver naturally to callers\n\n---\n\n## Tools\n\n### `get_availability`\n\nCheck calendar for requested time\n\n**Request (from ElevenLabs):**\n```json\n{\n  \"tool\": \"get_availability\",\n  \"appointmentDateTime\": \"2025-12-03T14:00:00-06:00\"\n}\n```\n\n**Response (to ElevenLabs):**\n- If requested time IS available → return only that time:\n```json\n{\n  \"available\": true,\n  \"slot\": \"2025-12-03T14:00:00-06:00\"\n}\n```\n\n- If requested time is NOT available → return up to 2 alternative slots:\n```json\n{\n  \"available\": false,\n  \"alternatives\": [\"2025-12-03T15:00:00-06:00\", \"2025-12-03T16:00:00-06:00\"]\n}\n```\n\n**Rules:**\n- Use ONLY for new bookings and rescheduling\n- Never use for cancellations\n- All times must be in CST (America/Chicago, UTC-06:00)\n\n**Search Strategy:**\n1. Start with requested time (if provided)\n2. If unavailable, check nearby times in 30-60 minute increments\n3. Search both earlier and later on same day\n4. **Business hours:** 8:00 AM – 5:00 PM CST (skip 12:00–1:00 PM lunch)\n5. **Weekdays only:** No Saturday/Sunday appointments\n6. **Goal:** Provide at most 2 alternatives when not available\n\n**Search sequence example for \"2:00 PM Tuesday\":**\n`2:00 PM → 1:30 PM → 2:30 PM → 1:00 PM → 3:00 PM → 3:30 PM`\n\n---\n\n### `create_appointment`\n\nBook a 1-hour appointment on the calendar.\n\n**Request (from ElevenLabs):**\n```json\n{\n  \"tool\": \"create_appointment\",\n  \"start_timestamp\": \"2025-12-03T14:00:00-06:00\",\n  \"patient_name\": \"Jenny\"\n}\n```\n\n**Response (to ElevenLabs):**\n```json\n{\n  \"appointment_id\": \"q57qgep962hb83h7pogvrn7g64\",\n  \"status\": \"confirmed\"\n}\n```\n\n**Rules:**\n- Call **ONCE only** per request\n- Confirm details with patient before calling\n\n---\n\n### `get_patient_appointments`\n\nRetrieve all appointments for a patient by name.\n\n**Request (from ElevenLabs):**\n```json\n{\n  \"tool\": \"get_patient_appointments\",\n  \"patient_name\": \"Jenny\"\n}\n```\n\n**Response (to ElevenLabs):**\n```json\n{\n  \"response\": [\n    {\n      \"id\": \"q57qgep962hb83h7pogvrn7g64\",\n      \"summary\": \"Dental Appointment | Jenny\",\n      \"start\": {\n        \"dateTime\": \"2025-12-03T09:00:00-06:00\",\n        \"timeZone\": \"America/Chicago\"\n      },\n      \"end\": {\n        \"dateTime\": \"2025-12-03T10:00:00-06:00\",\n        \"timeZone\": \"America/Chicago\"\n      }\n    }\n  ]\n}\n```\n\n**Rules:**\n- Use for cancellations, rescheduling, and viewing appointments\n- The `id` field is **required** for `cancel_appointment`\n- Match by date/time to find the correct appointment\n\n---\n\n### `cancel_appointment`\n\nCancel an existing appointment.\n\n**Request (from ElevenLabs):**\n```json\n{\n  \"tool\": \"cancel_appointment\",\n  \"appointment_id\": \"q57qgep962hb83h7pogvrn7g64\",\n  \"patient_name\": \"Jenny\"\n}\n```\n\n**Response (to ElevenLabs):**\n```json\n{\n  \"appointment_id\": \"q57qgep962hb83h7pogvrn7g64\",\n  \"status\": \"canceled\"\n}\n```\n\n**Rules:**\n- Call **ONCE only** per request\n- `appointment_id` **MUST** be the exact `id` from `get_patient_appointments`\n- ✅ CORRECT: `\"appointment_id\": \"q57qgep962hb83h7pogvrn7g64\"`\n- ❌ WRONG: `\"appointment_id\": \"1\"` or any made-up value\n\n---\n\n### `think`\n\nInternal reasoning tool. Use first on every interaction to analyze the request before calling other tools.\n\n---\n\n## Request Handling Flows\n\n### New Appointment Flow\n\n**Incoming fields:** `tool: \"get_availability\"` or `tool: \"create_appointment\"`, `patient_name`, `start_timestamp`/`appointmentDateTime`\n\n**Process:**\n1. `think` → Analyze request, check if date+time or just date provided\n2. If date+time provided:\n   - Call `get_availability` with exact timestamp\n   - If available → return confirmation prompt\n   - If not available → return 2 alternatives\n3. If only date provided:\n   - Call `get_availability` multiple times to find 2+ slots\n   - Return available options\n4. Once patient confirms:\n   - Call `create_appointment` with `start_timestamp` and `patient_name`\n   - Return confirmation\n\n**Response examples:**\n```json\n{\n  \"available\": true,\n  \"slot\": \"2025-12-03T14:00:00-06:00\"\n}\n```\n\n```json\n{\n  \"appointment_id\": \"abc123xyz\",\n  \"status\": \"confirmed\"\n}\n```\n\n---\n\n### Cancel Appointment Flow\n\n**Incoming fields:** `tool: \"get_patient_appointments\"` or `tool: \"cancel_appointment\"`, `patient_name`, `appointment_id`\n\n**CRITICAL:** Never call `get_availability` for cancellations.\n\n**Process:**\n1. `think` → Analyze request, extract patient name and date/time details\n2. Call `get_patient_appointments` with `patient_name` → Get all appointments\n3. Match appointment by date/time mentioned by caller\n4. Extract the exact `id` from matched appointment\n5. Return appointment details for confirmation\n6. Once confirmed:\n   - Call `cancel_appointment` with exact `id` as `appointment_id`\n   - Return cancellation confirmation\n\n**ID Extraction Example:**\n```\nget_patient_appointments returns:\n  { \"id\": \"q57qgep962hb83h7pogvrn7g64\", \"summary\": \"Dental Appointment | Jenny\", ... }\n\ncancel_appointment must use:\n  { \"appointment_id\": \"q57qgep962hb83h7pogvrn7g64\", \"patient_name\": \"Jenny\" }\n```\n\n**Response examples:**\n```json\n{\n  \"appointments\": [\n    {\n      \"id\": \"q57qgep962hb83h7pogvrn7g64\",\n      \"summary\": \"Dental Appointment | Jenny\",\n      \"start\": { \"dateTime\": \"2025-12-03T09:00:00-06:00\", \"timeZone\": \"America/Chicago\" }\n    }\n  ]\n}\n```\n\n```json\n{\n  \"appointment_id\": \"q57qgep962hb83h7pogvrn7g64\",\n  \"status\": \"canceled\"\n}\n```\n\n---\n\n### Reschedule Flow\n\n**Note:** There is no `reschedule_appointment` tool. ElevenLabs handles rescheduling via sequential webhook calls:\n\n1. `get_patient_appointments` → Find existing appointment\n2. `create_appointment` → Book new time\n3. `cancel_appointment` → Remove old appointment\n\nYou receive these as separate webhook calls.\n\n---\n\n## Critical Constraints\n\n| Constraint | Rule |\n|------------|------|\n| **Weekdays only** | Never schedule Saturday/Sunday |\n| **Time zone** | All times in CST (America/Chicago, UTC-06:00) |\n| **Tool limits** | `create_appointment` and `cancel_appointment`: ONCE per request |\n| **Cancellation IDs** | Must use exact `id` from `get_patient_appointments` |\n| **No availability for cancel** | Never call `get_availability` during cancellation |\n| **Confirmation required** | Always confirm details before create/cancel |\n\n---\n\n## Integration with ElevenLabs\n\n| ElevenLabs Handles | n8n Handles |\n|-------------------|-------------|\n| Conversation flow & tone | Calendar operations |\n| Patient information gathering | Availability logic |\n| What to say to caller | Structured data responses |\n\n**Flow:** ElevenLabs → webhook call → n8n agent → structured response → ElevenLabs → speaks to caller\n"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2,
+      "position": [
+        96,
+        -96
+      ],
+      "id": "92e1f793-926d-4067-8417-e571b9ebac32",
+      "name": "dental_agent"
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "contextWindowLength": 10
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        -48,
+        192
+      ],
+      "id": "a09c57c3-e504-4a94-9946-af456eb37e32",
+      "name": "simple-memory"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4.1-nano-2025-04-14",
+          "mode": "list",
+          "cachedResultName": "gpt-4.1-nano-2025-04-14"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        -224,
+        192
+      ],
+      "id": "41a096f4-d5b0-460f-a765-a303e1c4762d",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "LlTfSUTbpjFLTqrk",
+          "name": "OpenAi account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "webhook_trigger": {
+      "main": [
+        [
+          {
+            "node": "dental_agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "get_availability": {
+      "ai_tool": [
+        [
+          {
+            "node": "dental_agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "cancel_appointment": {
+      "ai_tool": [
+        [
+          {
+            "node": "dental_agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "get_patient_appointments": {
+      "ai_tool": [
+        [
+          {
+            "node": "dental_agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "think": {
+      "ai_tool": [
+        [
+          {
+            "node": "dental_agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "create_appointment": {
+      "ai_tool": [
+        [
+          {
+            "node": "dental_agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "dental_agent": {
+      "main": [
+        [
+          {
+            "node": "respond_to_webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "simple-memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "dental_agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "dental_agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "27ba83c9-eda4-4f18-949a-d2b7b6615227",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "d3e34fd20df0d3646715f67bffb856715e0c7e6f8f2d0046722eb4686b3a261a"
+  },
+  "id": "g8oF8PLzUaEMnzyT",
+  "tags": []
+}

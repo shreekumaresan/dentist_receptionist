@@ -1,0 +1,65 @@
+{
+  "type": "webhook",
+  "name": "cancel_appointment",
+  "description": "Cancels an existing dental appointment using the appointment_id. This tool requires the appointment_id which must be obtained from get_patient_appointments results. NEVER use get_availability for cancellations. Always call get_patient_appointments first to retrieve the patient's appointments and extract the appointment_id from the matched appointment before calling this tool.",
+  "disable_interruptions": false,
+  "force_pre_tool_speech": "auto",
+  "assignments": [],
+  "tool_call_sound": null,
+  "tool_call_sound_behavior": "auto",
+  "execution_mode": "immediate",
+  "api_schema": {
+    "url": "https://n8n-production-7168.up.railway.app/webhook-test/4fe15a31-6365-4b96-a3d5-3b02bbe3d31a",
+    "method": "POST",
+    "path_params_schema": [],
+    "query_params_schema": [],
+    "request_body_schema": {
+      "id": "body",
+      "type": "object",
+      "description": "Necessary context for the 'cancel_appointment' tool.\n\n- 'appointment_id' is the unique identifier for the appointment to cancel. This MUST be obtained from the get_patient_appointments response by matching the patient's requested date/time.\n- 'patient_name' is the first name of the patient whose appointment is being canceled.\n- 'tool' is the tool that should be used and matched against on the agent handling this request.",
+      "properties": [
+        {
+          "id": "appointment_id",
+          "type": "string",
+          "value_type": "llm_prompt",
+          "description": "The unique appointment ID to cancel. This must be extracted from the get_patient_appointments results by matching the date/time the patient mentioned. Do not make up or guess this value.",
+          "dynamic_variable": "",
+          "constant_value": "",
+          "enum": null,
+          "is_system_provided": false,
+          "required": true
+        },
+        {
+          "id": "patient_name",
+          "type": "string",
+          "value_type": "llm_prompt",
+          "description": "The first name of the patient whose appointment is being canceled.",
+          "dynamic_variable": "",
+          "constant_value": "",
+          "enum": null,
+          "is_system_provided": false,
+          "required": true
+        },
+        {
+          "id": "tool",
+          "type": "string",
+          "value_type": "constant",
+          "description": "",
+          "dynamic_variable": "",
+          "constant_value": "cancel_appointment",
+          "enum": null,
+          "is_system_provided": false,
+          "required": true
+        }
+      ],
+      "required": false,
+      "value_type": "llm_prompt"
+    },
+    "request_headers": [],
+    "auth_connection": null
+  },
+  "response_timeout_secs": 20,
+  "dynamic_variables": {
+    "dynamic_variable_placeholders": {}
+  }
+}
