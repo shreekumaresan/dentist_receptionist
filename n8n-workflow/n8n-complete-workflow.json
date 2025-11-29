@@ -181,6 +181,7 @@
     {
       "parameters": {
         "sessionIdType": "customKey",
+        "sessionKey": "={{$json.body.conversation_id}}",
         "contextWindowLength": 10
       },
       "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
@@ -324,7 +325,7 @@
   "settings": {
     "executionOrder": "v1"
   },
-  "versionId": "27ba83c9-eda4-4f18-949a-d2b7b6615227",
+  "versionId": "30c9f2f8-52da-4643-b2cb-6b8bef90bfe4",
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": "d3e34fd20df0d3646715f67bffb856715e0c7e6f8f2d0046722eb4686b3a261a"

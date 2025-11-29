@@ -284,3 +284,4 @@ You receive these as separate webhook calls.
 | What to say to caller | Structured data responses |
 
 **Flow:** ElevenLabs → webhook call → n8n agent → structured response → ElevenLabs → speaks to caller
+Í
